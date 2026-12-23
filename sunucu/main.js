@@ -12,8 +12,8 @@ const depo={
   async siradakiler(now,n){const d=await kv(),L=[];for await(const e of d.list({start:['sira',0],end:['sira',now+1]},{limit:n})){const r=await d.get(['abone',e.key[2]]);if(r.value&&r.value.next_at===e.key[1])L.push({...r.value,_v:r.versionstamp});else await d.delete(e.key)}return L}
 };
 const S=olustur(depo,{testHost:Deno.env.get('TEST_HOST'),kaynak:['https://ilerisoyomer34-coder.github.io']});
-const KOK=new URL('../',import.meta.url),TUR={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json; charset=utf-8',webmanifest:'application/manifest+json',png:'image/png',ics:'text/calendar; charset=utf-8'};
-const site=async p=>{if(p==='/')p='/index.html';const m=/^\/((?:icons|takvim)\/)?[\w-]+\.(\w+)$/.exec(p);if(!m||!TUR[m[2]]||/^\/(package|deno)\./.test(p))return new Response('Sayfa yok',{status:404});
+const KOK=new URL('../',import.meta.url),TUR={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json; charset=utf-8',webmanifest:'application/manifest+json',png:'image/png',jpg:'image/jpeg',ics:'text/calendar; charset=utf-8'};
+const site=async p=>{if(p==='/')p='/index.html';const m=/^\/((?:icons|takvim|resim)\/)?[\w-]+\.(\w+)$/.exec(p);if(!m||!TUR[m[2]]||/^\/(package|deno)\./.test(p))return new Response('Sayfa yok',{status:404});
   try{return new Response(await Deno.readFile(new URL('.'+p,KOK)),{headers:{'content-type':TUR[m[2]],'cache-control':m[1]?'public, max-age=86400':'no-cache'}})}catch{return new Response('Sayfa yok',{status:404})}};
 Deno.cron('vakit bildirimleri','* * * * *',async()=>{const n=await S.calis();if(n)console.log(n+' bildirim işlendi')});
 Deno.serve(async q=>{const p=new URL(q.url).pathname;if(p.startsWith('/api/'))try{return await S.api(q)}catch(e){console.error(e);return new Response('{"hata":"sunucu"}',{status:500,headers:{'content-type':'application/json'}})}

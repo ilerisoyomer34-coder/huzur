@@ -17,4 +17,8 @@ import('../hadis.js').then(()=>{
 const b={...p,t:'Berlin',lat:52.52,lon:13.4,z:'Europe/Berlin',etk:false};x=nextFor(b,Date.UTC(2027,6,1,9));ok('Yurt dışı: Berlin öğlesi yerel saatle 13.15',HZ.hm(HZ.clock(x.at,b.z).min)==='13:15');
 let q=0,u=Date.UTC(2027,2,27),z2=0;while(u<Date.UTC(2027,2,30)){const y=nextFor(b,u);if(y.at<=u)z2++;u=y.at;q++}ok('Yurt dışı: yaz saatine geçişte vakit atlanmaz',q>=15&&!z2);
 const s=new Set;let y=0;for(let n=HZ.dn(2027,1,1);n<HZ.dn(2028,1,1);n++){const h=HZ.hadis(n);if(s.has(h.t))y++;s.add(h.t)}ok('Hadis: 2027’nin her gününde ayrı hadis',!y&&s.size===365);
+const D=k=>HZ.num(k);ok('Profil: yaş doğum gününde artar',HZ.yas('2012-06-15',D('2027-06-14'))===14&&HZ.yas('2012-06-15',D('2027-06-15'))===15);
+ok('Profil: geçersiz ve gelecek tarih reddedilir',HZ.yas('2012-02-31',D('2027-01-01'))===null&&HZ.yas('2030-01-01',D('2027-01-01'))===null&&HZ.yas('2012--',D('2027-01-01'))===null);
+ok('Profil: 29 Şubat doğumlu artık olmayan yılda 28 Şubat’ta kutlanır',HZ.dogumGunu('2012-02-29',D('2027-02-28'))&&!HZ.dogumGunu('2012-02-29',D('2028-02-28'))&&HZ.dogumGunu('2012-02-29',D('2028-02-29')));
+ok('Profil: ad eki',['Ömer','Ayşe','Murat','Uğur','Gül','Ali'].map(HZ.tamla).join()==='Ömer’in,Ayşe’nin,Murat’ın,Uğur’un,Gül’ün,Ali’nin');
 console.log(kotu?kotu+' test kaldı':'Hepsi geçti');process.exit(kotu?1:0)});

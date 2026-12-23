@@ -40,11 +40,12 @@ GitHub Pages adresini kullanmaya devam etmek istersen `ayar.js` içindeki `HZ.su
 | Özel gün oyunları 31–50 | `games3.js`, `games4.js` |
 | Arayüz | `app.js`, `art.js`, `style.css` |
 | İlçeler ve dünya şehirleri | `ilceler.json`, `dunya.json` |
+| Profil resimleri | `resim/` |
 | Bildirim ve çevrimdışı | `push.js`, `sw.js`, `ayar.js` |
 | Bildirim sunucusu | `sunucu/`, `deno.json` |
 | Takvim dosyaları ve üretici | `takvim/`, `araclar/takvim.mjs` |
 
-**Gizlilik:** Namaz kayıtları, notlar ve oyun sonuçları yalnızca cihazda durur. Sunucuda bildirim adresi, yaklaşık konum ve bildirim tercihleri saklanır; bildirimler kapatılınca silinir.
+**Gizlilik:** Profil (ad, resim, doğum tarihi, hedef), namaz kayıtları, notlar ve oyun sonuçları yalnızca cihazda durur. Sunucuda bildirim adresi, yaklaşık konum ve bildirim tercihleri saklanır; bildirimler kapatılınca silinir.
 
 **Yıllık bakım:** Dinî günler yalnızca 2027 için tanımlı. Diyanet’in 2028 listesi `core.js`’e eklenmeli, takvimler `npm run takvim 2028-01-01 2028-12-31` ile yenilenmeli.
 

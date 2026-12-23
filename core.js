@@ -145,6 +145,10 @@ let hf=null;try{hf=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'nume
 HZ.hijri=n=>{if(!hf)return'';const o={};for(const p of hf.formatToParts(new Date(n*864e5)))o[p.type]=p.value;const m=HM[+o.month-1];return m?`${+o.day} ${m} ${parseInt(o.year)}`:''};
 const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 HZ.AY=AY;HZ.GUN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];HZ.G3=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+/* Profil: yaş, doğum günü ve ada gelen iyelik eki (Ömer’in, Ayşe’nin) */
+HZ.yas=(dt,n)=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(dt||'');if(!m)return null;const[y,a,g]=m.slice(1).map(Number),b=HZ.dn(y,a,g),u=HZ.ymd(b);if(u.y!==y||u.m!==a||u.d!==g||b>n)return null;const t=HZ.ymd(n),r=t.y-y-(t.m*100+t.d<a*100+g?1:0);return r<=120?r:null};
+HZ.dogumGunu=(dt,n)=>{if(HZ.yas(dt,n)===null)return false;const t=HZ.ymd(n),k=dt.slice(5),artik=t.y%4===0&&(t.y%100!==0||t.y%400===0);return HZ.key(n).slice(5)===(k==='02-29'&&!artik?'02-28':k)&&HZ.key(n)!==dt};
+HZ.tamla=ad=>{const s=ad.toLocaleLowerCase('tr'),v=[...s].reverse().find(x=>'aıoueiöü'.includes(x)),e=!v?'in':'aı'.includes(v)?'ın':'ei'.includes(v)?'in':'ou'.includes(v)?'un':'ün';return`${ad}’${'aıoueiöü'.includes(s.at(-1))?'n':''}${e}`};
 HZ.fmt=(n,o={})=>{const t=HZ.ymd(n);return`${t.d} ${o.s?AY[t.m-1].slice(0,3):AY[t.m-1]}${o.y?' '+t.y:''}${o.g?' '+HZ.GUN[HZ.dow(n)]:''}`};
 
 /* ---- Günlük kilit ve oyun oturumu: saf kurallar ---- */

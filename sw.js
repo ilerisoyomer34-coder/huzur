@@ -1,5 +1,5 @@
 /* HUZUR service worker: çevrimdışı çalışma ve bildirimler */
-const V='huzur-2',CORE=['./','style.css','data.js','core.js','hadis.js','ayar.js','art.js','engine.js','games1.js','games2.js','games3.js','games4.js','ilceler.json','dunya.json','push.js','app.js','manifest.webmanifest','icons/192.png','icons/180.png'];
+const V='huzur-3',CORE=['./','style.css','data.js','core.js','hadis.js','ayar.js','art.js','engine.js','games1.js','games2.js','games3.js','games4.js','ilceler.json','dunya.json','push.js','app.js','manifest.webmanifest','resim/kandil.jpg','resim/cami.jpg','resim/hilal.jpg','resim/kabe.jpg','icons/192.png','icons/180.png'];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='yazi').map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET')return;
