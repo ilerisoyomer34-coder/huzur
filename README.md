@@ -1,38 +1,53 @@
 # Huzur
 
-Namaz takibi, vakit bildirimleri, haftalık görevler ve günün oyunu. Telefona uygulama gibi eklenir, internetsiz açılır.
+Namaz takibi, anında vakit bildirimi, günün hadisi, haftalık görevler ve 50 oyun. Telefona uygulama gibi eklenir, internetsiz açılır.
 
 **Site:** https://ilerisoyomer34-coder.github.io/huzur/
 
-## Yayına alma
+## 1. Siteyi yayına alma
 
-**Settings → Pages → Branch: `main`, klasör: `/ (root)` → Save.** Birkaç dakika içinde açılır. `main` dalına gönderilen her değişiklik kendiliğinden yayınlanır.
+**Settings → Pages → Branch: `main`, klasör: `/ (root)` → Save.**
 
-## Bildirimler
+Bu hâliyle bildirimler telefonun takvimi üzerinden çalışır (81 il).
 
-Vakitler telefonun kendi takvimine eklenir, bildirimi telefon verir. Uygulama kapalıyken ve internet yokken de çalışır; sunucu ya da hesap gerekmez.
+## 2. Anında bildirim (GitHub hesabıyla, ücretsiz)
 
-- **iPhone:** siteyi Safari'de aç → **Araçlar → Vakit bildirimleri → takvime ekle → Abone Ol**. Uyarıları kaldıran seçenek görürsen kapalı bırak.
-- **Android:** aynı yerden dosyayı indir, Takvim uygulamasında içe aktar.
+Uygulama kapalıyken “Akşam vakti girdi” bildirimi için küçük bir sunucu gerekir. Deno Deploy, GitHub hesabıyla açılır ve kart istemez.
 
-`takvim/` klasöründe 81 il için hazır dosyalar var (`-15` ile bitenler 15 dakika önceden de hatırlatır). 2027 sonuna kadar geçerlidir. Yenilemek için: `npm run takvim 2028-01-01 2028-12-31`
+1. [console.deno.com](https://console.deno.com) → **GitHub ile giriş** → bir organizasyon adı yaz.
+2. **New App** → `huzur` deposunu seç → **Create App**. Ayarlar `deno.json` dosyasından gelir.
+3. **Databases → Provision Database → Deno KV** → kaydet → **Assign** → `huzur`.
+4. Verilen `https://huzur….deno.net` adresini aç. Site ve bildirimler bu adreste birlikte çalışır.
+
+GitHub Pages adresini kullanmaya devam etmek istersen `ayar.js` içindeki `HZ.sunucu` değerine Deno adresini yaz.
+
+**iPhone:** adresi Safari’de aç → Paylaş → Ana Ekrana Ekle → oradan aç → **Araçlar → Bildirimleri aç** (iOS 16.4+).
+
+## Vakitler
+
+- 81 il, 973 ilçe ve yaklaşık 9.000 dünya şehri; ya da cihaz konumu.
+- **Konumumu takip et** açıkken uygulama her açıldığında yer, saat dilimi ve hesap yöntemi yenilenir, sunucudaki bildirim planı da değişir. Web uygulamaları kapalıyken konum okuyamaz; yolculukta uygulamayı bir kez açmak gerekir.
+- Hesaplanan vakitler Türkiye’de Diyanet takviminden 1–2 dakika sapabilir. Yurt dışında, özellikle kuzeyde yazın fark büyüyebilir. Oruç ve ezanda bulunduğun yerin camisini esas al.
 
 ## Dosyalar
 
 | Bölüm | Dosya |
 |---|---|
-| Vakit hesabı, takvim, oyun kilidi | `core.js` |
+| Vakit hesabı, saat dilimleri, takvim, oyun kilidi | `core.js` |
 | 53 hafta kartı ve 30 oyun tanımı | `data.js` |
-| Oyunlar | `engine.js`, `games1.js`, `games2.js` |
+| Günün hadisi (Buhârî ve Müslim, numaralı) | `hadis.js` |
+| Oyunlar 1–30 | `engine.js`, `games1.js`, `games2.js` |
+| Özel gün oyunları 31–50 | `games3.js`, `games4.js` |
 | Arayüz | `app.js`, `art.js`, `style.css` |
-| İnternetsiz çalışma | `sw.js` |
-| Takvim üretici | `araclar/takvim.mjs` |
-| İsteğe bağlı anlık bildirim sunucusu (Cloudflare) | `sunucu/`, `wrangler.jsonc`, `push.js` |
+| İlçeler ve dünya şehirleri | `ilceler.json`, `dunya.json` |
+| Bildirim ve çevrimdışı | `push.js`, `sw.js`, `ayar.js` |
+| Bildirim sunucusu | `sunucu/`, `deno.json` |
+| Takvim dosyaları ve üretici | `takvim/`, `araclar/takvim.mjs` |
 
-**Gizlilik:** Namaz kayıtları, notlar ve oyun sonuçları yalnızca cihazda durur.
+**Gizlilik:** Namaz kayıtları, notlar ve oyun sonuçları yalnızca cihazda durur. Sunucuda bildirim adresi, yaklaşık konum ve bildirim tercihleri saklanır; bildirimler kapatılınca silinir.
 
-**Vakitler:** Hesaplanır, Diyanet takviminden 1–2 dakika sapabilir. Oruç ve ezanda yerel takvimi esas al.
-
-**Yıllık bakım:** `core.js` içindeki özel gün paketi yalnızca 2027'yi kapsar. Diyanet'in 2028 listesi eklenene kadar o yıl için özel gün gösterilmez.
+**Yıllık bakım:** Dinî günler yalnızca 2027 için tanımlı. Diyanet’in 2028 listesi `core.js`’e eklenmeli, takvimler `npm run takvim 2028-01-01 2028-12-31` ile yenilenmeli.
 
 `npm test` kuralları sınar. Adresin sonuna `#gelistirici` eklenince kabul testleri ve oyun önizleme açılır.
+
+Şehir verisi: GeoNames (CC BY 4.0). Hadis numaraları: fawazahmed0/hadith-api ile karşılaştırılmıştır.

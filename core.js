@@ -11,8 +11,15 @@ HZ.key=n=>new Date(n*864e5).toISOString().slice(0,10);
 HZ.num=k=>{const[a,b,c]=k.split('-').map(Number);return HZ.dn(a,b,c)};
 HZ.ymd=n=>{const d=new Date(n*864e5);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()}};
 HZ.dow=n=>mod(n+3,7);                       // Pazartesi = 0
-HZ.TZ=3;                                    // Türkiye: yıl boyu UTC+3
-HZ.clock=(ms=Date.now())=>{const t=ms+HZ.TZ*36e5,n=Math.floor(t/864e5);return{n,k:HZ.key(n),min:(t-n*864e5)/6e4}};
+/* Saat dilimi: seçili yerin dilimi (yaz saati dahil). Türkiye yıl boyu UTC+3 */
+HZ.zone='Europe/Istanbul';
+const zf=new Map;
+HZ.offset=(ms=Date.now(),z=HZ.zone)=>{if(z==='Europe/Istanbul'&&ms>1475e9)return 3;let f=zf.get(z);if(!f){f=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});zf.set(z,f)}
+  const o={};for(const p of f.formatToParts(ms))o[p.type]=+p.value;return Math.round((Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute)-Math.floor(ms/6e4)*6e4)/6e4)/60};
+HZ.zoneOk=z=>{try{new Intl.DateTimeFormat('en',{timeZone:z});return typeof z==='string'&&z.length<50}catch{return false}};
+/* n. günün m. dakikasının UTC anı */
+HZ.utc=(n,m,z=HZ.zone)=>{const b=n*864e5+m*6e4;let u=b-HZ.offset(b-108e5,z)*36e5;return b-HZ.offset(u,z)*36e5};
+HZ.clock=(ms=Date.now(),z=HZ.zone)=>{const t=ms+HZ.offset(ms,z)*36e5,n=Math.floor(t/864e5);return{n,k:HZ.key(n),min:(t-n*864e5)/6e4}};
 
 /* ---- ISO hafta ---- */
 HZ.iso=n=>{const th=n-HZ.dow(n)+3,y=HZ.ymd(th).y,d=HZ.dow(n);return{y,w:Math.floor((th-HZ.dn(y,1,1))/7)+1,d}};
@@ -33,24 +40,28 @@ HZ.yearColor=y=>['#c8743a','#1d7a5b','#2f6fa3','#a8456b','#7a5fb0','#b08a1e'][mo
 
 /* ---- Özel günler: editör onaylı 2027 paketi ---- */
 HZ.pack={surum:'2027.1',ulke:'TR',kaynak:'Diyanet İşleri Başkanlığı, 2027 Dinî Günler Listesi',url:'https://vakithesaplama.diyanet.gov.tr/icerik.php?icerik=154',kontrol:'2026-12-23',yil:[2027]};
-const sp=(k,ad,oyun,taban,skin,tur,extra)=>({k,ad,oyun,taban,skin,tur,id:'tr-'+k,...extra});
+/* Özel gün oyunları: no 31–50 */
+HZ.ozelOyun={31:['Yıldız Avcısı','Takımyıldızı ezberle, yıldızlara aynı sırayla dokun.'],32:['Işıklı Bahçe','Aynaları çevir, ışığı çiçeklere ulaştır.'],33:['Ramazan Fenerleri','Alevi fenerden fenere sıçrat, yirmi dokuz feneri yak.'],34:['Sessiz Gökyüzü','Dilek feneriyle yüksel, ışıkları topla. Acele yok.'],35:['İyilik Ekspresi','Makasları çevir, hediyeyi doğru istasyona gönder.'],36:['Bayram Şekeri','Aynı şekerleri birleştir, kavanozu taşırma.'],37:['Köprü Ustası','Basılı tut, köprüyü tam uzunluğunda kur.'],38:['Bayram Yarışı','Yedi rakiple derinlikli pistte yarış, şekerlerle hızlan.'],39:['Hilal Rotası','Çek bırak, gezegenlerin çekimiyle hilale ulaş.'],40:['Meyve Sepeti','Aşure tarifindeki meyveleri kaydırarak dilimle.'],41:['Gül Bahçesi','Aynı renk gülleri kesişmeyen sarmaşıklarla bağla.'],42:['Fener Yolu','Karanlık bahçede kandilleri yak, çıkışı bul.'],43:['Gece Uçuşu','Şehrin üstünde uç, üzerine gelen halkaların ortasından geç.'],44:['Ay Işığı','Karışan gece manzarasını parça parça düzelt.'],45:['Uçurtma Şenliği','Uçurtmayı yönlendir, kurdele topladıkça kuyruğu uzat.'],46:['Bayrak Koşusu','Sırayla adım at, engelleri aş, bayrağı tam zamanında ver.'],47:['Işık Gösterisi','Fişek halkaya gelince dokun, gökyüzünü aydınlat.'],48:['Kelime Bahçesi','Harfleri bağla, gizli kelimeleri bul.'],49:['Su Yolu','Boruları çevir, suyu bütün çiçeklere ulaştır.'],50:['Pati Kurtarma','Çoban köpeğiyle kuzuları ağıla topla.']};
+const sp=(k,ad,no,skin,tur,extra)=>({k,ad,oyun:HZ.ozelOyun[no][0]+(extra?.gun?' '+extra.gun:''),no,skin,tur,id:'tr-'+k,...extra});
 HZ.special=[
- sp('2027-01-04','Miraç Kandili','Yıldız Avcısı',14,'yildiz','kandil'),
- sp('2027-01-22','Berat Kandili','Işıklı Bahçe',15,'bahce','kandil'),
- sp('2027-02-08','Ramazan başlangıcı','Ramazan Fenerleri',14,'fener','ramazan'),
- sp('2027-03-05','Kadir Gecesi','Sessiz Gökyüzü',7,'gece','kandil'),
- sp('2027-03-08','Ramazan Bayramı arefesi','İyilik Ekspresi',20,'iyilik','arefe'),
- ...[9,10,11].map((d,i)=>sp('2027-03-'+String(d).padStart(2,'0'),`Ramazan Bayramı ${i+1}. gün`,`Bayram Şekeri ${i+1}`,14,'seker','bayram',{gun:i+1})),
- sp('2027-05-15','Kurban Bayramı arefesi','Köprü Ustası',29,'kopru','arefe'),
- ...[16,17,18,19].map((d,i)=>sp('2027-05-'+d,`Kurban Bayramı ${i+1}. gün`,`Bayram Yarışı ${i+1}`,2,'bayram','bayram',{gun:i+1})),
- sp('2027-06-06','Hicri yılbaşı','Hilal Rotası',7,'hilal','gun'),
- sp('2027-06-15','Aşure Günü','Meyve Sepeti',14,'meyve','gun'),
- sp('2027-08-13','Mevlid Kandili','Gül Bahçesi',15,'gul','kandil'),
- sp('2027-11-29','Üç ayların başlangıcı','Fener Yolu',14,'fener','gun'),
- sp('2027-12-02','Regaip Kandili','Gece Uçuşu',7,'gece','kandil'),
- sp('2027-12-24','Miraç Kandili','Ay Işığı',15,'gece','kandil')];
+ sp('2027-01-04','Miraç Kandili',31,'gece','kandil'),
+ sp('2027-01-22','Berat Kandili',32,'gece','kandil'),
+ sp('2027-02-08','Ramazan başlangıcı',33,'gece','ramazan'),
+ sp('2027-03-05','Kadir Gecesi',34,'gece','kandil'),
+ sp('2027-03-08','Ramazan Bayramı arefesi',35,null,'arefe'),
+ ...[9,10,11].map((d,i)=>sp('2027-03-'+String(d).padStart(2,'0'),`Ramazan Bayramı ${i+1}. gün`,36,null,'bayram',{gun:i+1})),
+ sp('2027-05-15','Kurban Bayramı arefesi',37,null,'arefe'),
+ ...[16,17,18,19].map((d,i)=>sp('2027-05-'+d,`Kurban Bayramı ${i+1}. gün`,38,null,'bayram',{gun:i+1})),
+ sp('2027-06-06','Hicri yılbaşı',39,'gece','gun'),
+ sp('2027-06-15','Aşure Günü',40,null,'gun'),
+ sp('2027-08-13','Mevlid Kandili',41,null,'kandil'),
+ sp('2027-11-29','Üç ayların başlangıcı',42,'gece','gun'),
+ sp('2027-12-02','Regaip Kandili',43,'gece','kandil'),
+ sp('2027-12-24','Miraç Kandili',44,'gece','kandil')];
+/* Tarihi her yıl aynı olan günler */
+HZ.sabit={'03-22':['Dünya Su Günü',49],'04-23':['23 Nisan Ulusal Egemenlik ve Çocuk Bayramı',45],'05-19':['19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı',46],'08-30':['30 Ağustos Zafer Bayramı',46],'10-04':['Hayvanları Koruma Günü',50],'10-29':['29 Ekim Cumhuriyet Bayramı',47],'11-24':['Öğretmenler Günü',48]};
 const spMap=new Map(HZ.special.map(s=>[s.k,s]));
-HZ.specialOn=k=>spMap.get(k)||null;
+HZ.specialOn=k=>{let s=spMap.get(k);if(!s){const f=HZ.sabit[k.slice(5)];if(f&&k>='2027'){s=sp(k,f[0],f[1],null,'milli');s.id='sabit-'+k;spMap.set(k,s)}}return s||null};
 HZ.packCovers=k=>HZ.pack.yil.includes(+k.slice(0,4));
 HZ.ramadan={y:2027,a:HZ.num('2027-02-08'),n:29};
 HZ.ramadanDay=n=>{const i=n-HZ.ramadan.a;return i>=0&&i<HZ.ramadan.n?i+1:0};
@@ -61,7 +72,7 @@ const memo=new Map();
 HZ.gameOn=n=>{
   if(memo.has(n))return memo.get(n);
   const k=HZ.key(n),s=HZ.specialOn(k);let r;
-  if(s)r={id:s.id,no:s.taban,t:s.oyun,r:HZ.games[s.taban-1].r,ozel:s,skin:s.skin,gun:s.gun||0};
+  if(s)r={id:s.id,no:s.no,t:s.oyun,r:HZ.ozelOyun[s.no][1],ozel:s,skin:s.skin,gun:s.gun||0};
   else{
     let no=catalogNo(n);const p=HZ.specialOn(HZ.key(n-1));
     if(!p&&catalogNo(n-1)===no)no=mod(no,30)+1;
@@ -71,11 +82,21 @@ HZ.gameOn=n=>{
 };
 HZ.plan=n=>{const i=HZ.iso(n),c=HZ.cardFor(i.y,i.w);return{...i,n,k:HZ.key(n),card:c,task:c.g[i.d],variant:HZ.variantFor(i.y),game:HZ.gameOn(n),special:HZ.specialOn(HZ.key(n)),friday:i.d===4}};
 
+/* Normal günlerde aynı oyun her gelişinde başka bir hava ve kuralla oynanır */
+HZ.HAVA={acik:'Açık hava',gunbatimi:'Gün batımı',gece:'Gece',yagmur:'Yağmurlu',kar:'Karlı',ruzgar:'Yapraklı rüzgâr',bahar:'Çiçek yağmuru',sis:'Sisli sabah'};
+HZ.KURAL={yok:'',altin:'Altın dakika: 30–60. saniyeler çift puan',hizli:'Hızlı gün: tempo ve puan biraz daha yüksek',kalkan:'Kalkan: bir can fazla',sakin:'Sakin gün: tempo biraz daha yavaş'};
+HZ.cesit=n=>{const g=HZ.gameOn(n);if(g.ozel)return{hava:null,kural:'yok'};const m=HZ.ymd(n).m,tur=Math.floor((n-HZ.dn(2026,1,1))/7),kis=m===12||m<=2,b=m>=3&&m<=5,s=m>=9&&m<=11;
+  const H=['acik','gunbatimi',kis?'kar':b?'bahar':s?'ruzgar':'acik','gece',kis||s?'yagmur':b?'yagmur':'gunbatimi',kis?'sis':b?'bahar':s?'ruzgar':'gece','gunbatimi',kis?'kar':'gece'];return{hava:H[mod(tur*5+HZ.dow(n)*3,8)],kural:['yok','altin','kalkan','hizli','yok','altin','sakin'][mod(tur*3+HZ.dow(n)*2,7)]}};
 /* Sabit tohum: yıl + tarih + oyun kimliği */
 HZ.seed=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
 HZ.rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
-/* ---- Vakit hesabı: 18°/17°, asr-ı evvel, Diyanet temkinleri ---- */
+/* ---- Hesap yöntemleri: f/i imsak ve yatsı açısı, dk akşamdan sonraki sabit süre, tem temkin, asr gölge katı ---- */
+HZ.METHODS={tr:{ad:'Diyanet (Türkiye)',f:18,i:17,tem:[0,-7,5,4,7,0]},kuzey:{ad:'Diyanet (Avrupa)',f:18,i:16,tem:[0,-7,5,4,7,0],pf:.22,pi:.195},mwl:{ad:'Dünya İslam Birliği',f:18,i:17},mekke:{ad:'Ümmü’l-Kura (Mekke)',f:18.5,dk:90},misir:{ad:'Mısır',f:19.5,i:17.5},isna:{ad:'Kuzey Amerika (ISNA)',f:15,i:15},karaci:{ad:'Karaçi, Hanefi ikindi',f:18,i:18,asr:2},asya:{ad:'Güneydoğu Asya',f:20,i:18},korfez:{ad:'Körfez',f:18.2,i:18.2},katar:{ad:'Katar',f:18,dk:90},kuveyt:{ad:'Kuveyt',f:18,i:17.5},fas:{ad:'Fas',f:19,i:17},tunus:{ad:'Tunus',f:18,i:18},rusya:{ad:'Rusya',f:16,i:15}};
+const MC={mekke:'SA',katar:'QA',kuveyt:'KW',korfez:'AE OM BH',misir:'EG SD LY PS SY LB',isna:'US CA',karaci:'PK IN BD AF NP LK',asya:'ID MY SG BN',fas:'MA',tunus:'TN',rusya:'RU',mwl:'AU NZ JP KR CN HK TW TH VN PH MN ZA NG KE ET TZ UG GH SN ML NE TD SO DJ MR CI CM BR AR MX CL CO PE VE JO IQ YE IR DZ'};
+/* Türkiye, KKTC ve Avrupa: Diyanet; ötekiler bölgede kullanılan yöntem */
+HZ.methodFor=c=>{for(const k in MC)if(MC[k].split(' ').includes(c))return k;return'tr'};
+/* ---- Vakit hesabı ---- */
 const sun=jd=>{ // sapma ve zaman denklemi
   const d=jd-2451545,g=mod(357.529+.98560028*d,360),q=mod(280.459+.98564736*d,360),L=mod(q+1.915*sin(g)+.02*sin(2*g),360),e=23.439-.00000036*d;
   const ra=mod(Math.atan2(cos(e)*sin(L),cos(L))/D/15,24);let eq=q/15-ra;if(eq>12)eq-=24;if(eq<-12)eq+=24;
@@ -86,17 +107,25 @@ HZ.V=['imsak','gunes','ogle','ikindi','aksam','yatsi'];
 HZ.VN={imsak:'İmsak',gunes:'Güneş',ogle:'Öğle',ikindi:'İkindi',aksam:'Akşam',yatsi:'Yatsı'};
 HZ.P=['sabah','ogle','ikindi','aksam','yatsi'];
 HZ.PN={sabah:'Sabah',ogle:'Öğle',ikindi:'İkindi',aksam:'Akşam',yatsi:'Yatsı'};
+/* Vaktin adı: 'İmsak vakti'. Cuma günü öğle: 'Cuma vakti' */
+HZ.vakit=(p,n)=>(p==='sabah'?'İmsak':p==='ogle'&&n!=null&&HZ.dow(n)===4?'Cuma':HZ.PN[p])+' vakti';
 HZ.PV={sabah:'imsak',ogle:'ogle',ikindi:'ikindi',aksam:'aksam',yatsi:'yatsi'};
 const cache=new Map();
-HZ.times=(n,lat,lon,adj)=>{
-  const ck=n+'|'+lat+'|'+lon+'|'+(adj?adj.join():'');if(cache.has(ck))return cache.get(ck);
-  const jd0=n+2440587.5-lon/360;
-  const at=h=>sun(jd0+h/24),noon=h=>12-at(h).eq;
-  const ang=(alt,h,dir)=>{const s=at(h);return noon(h)+dir*acos((sin(alt)-sin(lat)*sin(s.dec))/(cos(lat)*cos(s.dec)))/15};
-  const it=(f,h)=>{for(let i=0;i<4;i++)h=f(h);return h};
-  const asr=h=>{const s=at(h),alt=Math.atan(1/(1+tan(Math.abs(lat-s.dec))))/D;return ang(alt,h,1)};
-  const raw=[it(h=>ang(-18,h,-1),5),it(h=>ang(-.833,h,-1),6)-7/60,it(noon,12)+5/60,it(asr,15)+4/60,it(h=>ang(-.833,h,1),18)+7/60,it(h=>ang(-17,h,1),19)];
-  const o={};HZ.V.forEach((v,i)=>o[v]=Math.round((raw[i]+HZ.TZ-lon/15)*60)+(adj?adj[i]:0));
+HZ.times=(n,lat,lon,adj,z=HZ.zone,mk='tr')=>{
+  const ck=[n,lat,lon,adj,z,mk].join('|');if(cache.has(ck))return cache.get(ck);
+  const kuzey=mk==='tr'&&lat>45,M=kuzey?HZ.METHODS.kuzey:HZ.METHODS[mk]||HZ.METHODS.tr,tem=M.tem||[0,0,1,0,0,0],jd0=n+2440587.5-lon/360;
+  const at=h=>sun(jd0+h/24),noon=h=>12-at(h).eq,it=(f,h)=>{for(let i=0;i<4;i++)h=f(h);return h};
+  const hesap=lat=>{ // yerel güneş saatiyle; güneşin doğmadığı ya da batmadığı günde NaN
+    const ang=(alt,h,dir)=>{const s=at(h),x=(sin(alt)-sin(lat)*sin(s.dec))/(cos(lat)*cos(s.dec));return noon(h)+dir*(Math.abs(x)>1?NaN:Math.acos(x)/D)/15};
+    const asr=h=>{const s=at(h);return ang(Math.atan(1/((M.asr||1)+tan(Math.abs(lat-s.dec))))/D,h,1)};
+    const g=it(h=>ang(-.833,h,-1),6),a=it(h=>ang(-.833,h,1),18);if(isNaN(g+a))return null;
+    let f=it(h=>ang(-M.f,h,-1),5),y=M.dk?a+M.dk/60:it(h=>ang(-M.i,h,1),19);const gece=24-(a-g);
+    // Yüksek enlem: alacakaranlık çok uzarsa ya da bitmezse gecenin belirli payı kullanılır (Berlin için yayımlanan Diyanet vakitleriyle ayarlandı)
+    const pf=M.pf||M.f/60,pi=M.pi||(M.i||17)/60,uz=Math.abs(lat)>45;if(isNaN(f)||uz&&g-f>pf*gece)f=g-pf*gece;if(isNaN(y)||uz&&!M.dk&&y-a>pi*gece)y=a+pi*gece;
+    return[f,g,it(noon,12),it(asr,15),a,y]};
+  let r=null,l=lat;while(!(r=hesap(l))&&Math.abs(l)>1)l-=Math.sign(l);
+  const off=HZ.offset(n*864e5+(12-lon/15)*36e5,z),o={};
+  HZ.V.forEach((v,i)=>o[v]=Math.max(0,Math.min(1439,Math.round((r[i]+tem[i]/60+off-lon/15)*60)+(adj?adj[i]:0))));
   if(cache.size>900)cache.clear();cache.set(ck,o);return o;
 };
 HZ.hm=m=>{m=mod(Math.round(m),1440);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
@@ -105,7 +134,7 @@ HZ.hm=m=>{m=mod(Math.round(m),1440);return String(Math.floor(m/60)).padStart(2,'
 const K=[21.4225,39.8262];
 HZ.qibla=(lat,lon)=>{const dl=K[1]-lon,b=Math.atan2(sin(dl),cos(lat)*tan(K[0])-sin(lat)*cos(dl))/D;
   const km=6371*2*Math.asin(Math.sqrt(sin((K[0]-lat)/2)**2+cos(lat)*cos(K[0])*sin(dl/2)**2));return{deg:mod(b,360),km:Math.round(km)}};
-HZ.sunAz=(n,min,lat,lon)=>{const h=min/60-HZ.TZ,s=sun(n+2440587.5+h/24),H=15*(h+lon/15+s.eq-12);
+HZ.sunAz=(n,min,lat,lon)=>{const h=min/60-HZ.offset(n*864e5+432e5),s=sun(n+2440587.5+h/24),H=15*(h+lon/15+s.eq-12);
   const alt=Math.asin(sin(lat)*sin(s.dec)+cos(lat)*cos(s.dec)*cos(H))/D,az=Math.atan2(-sin(H),tan(s.dec)*cos(lat)-sin(lat)*cos(H))/D;return{az:mod(az,360),alt}};
 /* Güneşin kıble yönünde olduğu dakika (yoksa null) */
 HZ.qiblaSun=(n,lat,lon)=>{const q=HZ.qibla(lat,lon).deg;let best=null,bd=9;for(let m=300;m<1260;m++){const s=HZ.sunAz(n,m,lat,lon);if(s.alt<3)continue;const d=Math.abs(mod(s.az-q+180,360)-180);if(d<bd){bd=d;best=m}}return bd<1?best:null};
@@ -159,8 +188,10 @@ HZ.selfTest=(ref)=>{
     ok('Gün ve hafta sınırı','Saat geri alınsa da aynı tarih tek kayda yazılır',HZ.clock(Date.UTC(2027,4,1,20,59)).k===HZ.clock(Date.UTC(2027,4,1,3)).k);
   }
   { const p=HZ.plan(HZ.num('2027-03-05'));ok('Özel gün','5 Mart 2027: Kadir Gecesi oyunu, cuma çiçeği ve görev birlikte',p.special?.ad==='Kadir Gecesi'&&p.game.t==='Sessiz Gökyüzü'&&p.friday&&p.task==='Bir kuşun rengini not et.');
-    const m=HZ.special.filter(s=>s.ad==='Miraç Kandili');ok('Özel gün','4 Ocak ve 24 Aralık ayrı Miraç kayıtları',m.length===2&&m[0].id!==m[1].id);
-    ok('Özel gün','2028 için tahmin üretilmez',!HZ.packCovers('2028-01-01')&&!HZ.special.some(s=>s.k>'2028'));
+    const m=HZ.special.filter(s=>s.ad==='Miraç Kandili');ok('Özel gün','4 Ocak ve 24 Aralık ayrı Miraç kayıtları',m.length===2&&m[0].id!==m[1].id&&m[0].no!==m[1].no);
+    ok('Özel gün','Her özel günün kendi oyunu var, katalogdaki 30 oyunla karışmaz',HZ.special.every(s=>s.no>30&&HZ.ozelOyun[s.no]));
+    ok('Özel gün','Dinî gün, tarihi sabit günün önüne geçer (19 Mayıs 2027)',HZ.plan(HZ.num('2027-05-19')).special.ad==='Kurban Bayramı 4. gün'&&HZ.plan(HZ.num('2028-05-19')).special.ad.startsWith('19 Mayıs'));
+    ok('Özel gün','2028 için dinî gün tahmini üretilmez',!HZ.packCovers('2028-01-01')&&!HZ.special.some(s=>s.k>'2028'));
   }
   { let miss=0,rep=0,ids=new Set,dup=0,prev=null,days=0;const seen=new Set;
     for(let n=HZ.dn(2027,1,1);n<=HZ.dn(2032,12,31);n++){days++;const p=HZ.plan(n);if(!p.card||!p.task||!p.game||!p.game.t)miss++;if(prev===p.game.t)rep++;prev=p.game.t;if(seen.has(p.k))dup++;seen.add(p.k)}
