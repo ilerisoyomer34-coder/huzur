@@ -1,3 +1,3 @@
-/* Bildirim sunucusunun adresi. Site sunucunun kendisinden açılıyorsa boş kalabilir.
-   Örnek: HZ.sunucu='https://huzur.kullanici.deno.net/'; */
+/* Bildirim sunucusunun adresi, örnek: https://PROJE.supabase.co/functions/v1/huzur/
+   Boşken bildirimler telefonun takvimiyle çalışır. */
 HZ.sunucu='';

@@ -9,9 +9,9 @@ const post=async(p,b)=>{const r=await fetch(kok()+'api/'+p,{method:'POST',header
 const un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const same=(a,b)=>a&&a.byteLength===b.length&&new Uint8Array(a).every((x,i)=>x===b[i]);
 let reg=null,server=null,sub=null,hazir=false;
-const P=HZ.push={ios,app,next:null,hata:false,
+const P=HZ.push={ios,app,next:null,
   async init(){if(!live||globalThis.claude?.use)return P;hazir=true;if(!('serviceWorker'in navigator))return P;try{reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready}catch{return P}
-    try{const r=await fetch(kok()+'api/anahtar');server=r.ok?(await r.json()).key:null;P.hata=r.status===500&&/json/.test(r.headers.get('content-type')||'');ls('huzur.sunucu',server?'1':null)}catch{server=ls('huzur.sunucu')?'?':null}
+    try{const r=await fetch(kok()+'api/anahtar');server=r.ok?(await r.json()).key:null;ls('huzur.sunucu',server?'1':null)}catch{server=ls('huzur.sunucu')?'?':null}
     try{sub=await reg.pushManager?.getSubscription()}catch{}return P},
   /* yok | takvim (bildirim sunucusu yok: telefon takvimi) | kur (iPhone: önce ana ekrana ekle) | kapali | acik | engelli */
   state(){if(!hazir)return'yok';if(!reg||!server)return'takvim';if(!('PushManager'in window)||!('Notification'in window))return ios&&!app()?'kur':'takvim';if(Notification.permission==='denied')return'engelli';return sub&&Notification.permission==='granted'&&ls('huzur.bildirim')?'acik':'kapali'},

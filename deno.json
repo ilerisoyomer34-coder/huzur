@@ -1,6 +1,0 @@
-{
-  "unstable": ["kv", "cron"],
-  "nodeModulesDir": "none",
-  "tasks": { "sunucu": "deno run -A sunucu/main.js" },
-  "deploy": { "runtime": { "type": "dynamic", "entrypoint": "sunucu/main.js" } }
-}

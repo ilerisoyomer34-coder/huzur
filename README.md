@@ -10,16 +10,15 @@ Namaz takibi, anında vakit bildirimi, günün hadisi, haftalık görevler ve 50
 
 Bu hâliyle bildirimler telefonun takvimi üzerinden çalışır (81 il).
 
-## 2. Anında bildirim (GitHub hesabıyla, ücretsiz)
+## 2. Anında bildirim (Supabase, ücretsiz)
 
-Uygulama kapalıyken “Akşam vakti girdi” bildirimi için küçük bir sunucu gerekir. Deno Deploy, GitHub hesabıyla açılır ve kart istemez.
+Uygulama kapalıyken “Akşam vakti girdi” bildirimi için küçük bir sunucu gerekir. Kod `supabase/` klasöründe hazırdır.
 
-1. [console.deno.com](https://console.deno.com) → **GitHub ile giriş** → bir organizasyon adı yaz.
-2. **New App** → `huzur` deposunu seç → **Create App**. Ayarlar `deno.json` dosyasından gelir.
-3. **Databases → Provision Database → Deno KV** → kaydet → **Assign** → `huzur`.
-4. Verilen `https://huzur….deno.net` adresini aç. Site ve bildirimler bu adreste birlikte çalışır.
+1. [supabase.com](https://supabase.com) → **Start your project** → GitHub ile gir → **New project** (Free plan).
+2. **Project Settings → Integrations → GitHub Integration**: bu depoyu bağla, `main` için **Deploy to production** seçeneğini aç. Veritabanı, işlev ve dakikalık zamanlayıcı kendiliğinden kurulur.
+3. `ayar.js` içindeki `HZ.sunucu` değerine `https://PROJE.supabase.co/functions/v1/huzur/` yaz.
 
-GitHub Pages adresini kullanmaya devam etmek istersen `ayar.js` içindeki `HZ.sunucu` değerine Deno adresini yaz.
+Ücretsiz projeler bir hafta kullanılmazsa durdurulabilir; Supabase panelinden yeniden başlatılır. Sunucu kodu değişince `npm install && npm run sunucu` ile yeniden derle.
 
 **iPhone:** adresi Safari’de aç → Paylaş → Ana Ekrana Ekle → oradan aç → **Araçlar → Bildirimleri aç** (iOS 16.4+).
 
@@ -42,7 +41,7 @@ GitHub Pages adresini kullanmaya devam etmek istersen `ayar.js` içindeki `HZ.su
 | İlçeler ve dünya şehirleri | `ilceler.json`, `dunya.json` |
 | Profil resimleri | `resim/` |
 | Bildirim ve çevrimdışı | `push.js`, `sw.js`, `ayar.js` |
-| Bildirim sunucusu | `sunucu/`, `deno.json` |
+| Bildirim sunucusu | `sunucu/` (kaynak), `supabase/` (kurulan) |
 | Takvim dosyaları ve üretici | `takvim/`, `araclar/takvim.mjs` |
 
 **Gizlilik:** Profil (ad, resim, doğum tarihi, hedef), namaz kayıtları, notlar ve oyun sonuçları yalnızca cihazda durur. Sunucuda bildirim adresi, yaklaşık konum ve bildirim tercihleri saklanır; bildirimler kapatılınca silinir.

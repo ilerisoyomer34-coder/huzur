@@ -5,6 +5,10 @@
   "type": "module",
   "scripts": {
     "test": "node test/kurallar.mjs",
-    "takvim": "node araclar/takvim.mjs"
+    "takvim": "node araclar/takvim.mjs",
+    "sunucu": "esbuild sunucu/supabase.js --bundle --format=esm --target=es2022 --external:npm:* --charset=utf8 --outfile=supabase/functions/huzur/index.ts --banner:js=\"// Derlenmiş dosya. Kaynak: sunucu/supabase.js, npm run sunucu\""
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
   }
 }
