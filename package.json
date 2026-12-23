@@ -1,0 +1,13 @@
+{
+  "name": "huzur",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "test": "node test/kurallar.mjs",
+    "takvim": "node araclar/takvim.mjs"
+  },
+  "devDependencies": { "wrangler": "4.177.0" }
+}

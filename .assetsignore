@@ -1,0 +1,12 @@
+node_modules
+.git
+.wrangler
+sunucu
+test
+araclar
+package.json
+package-lock.json
+wrangler.jsonc
+README.md
+.gitignore
+.nojekyll

@@ -1,0 +1,15 @@
+/* npm test: takvim, oyun kilidi, vakit hesabı ve bildirim planı */
+import '../data.js';import '../core.js';import {nextFor} from '../sunucu/index.js';
+const HZ=globalThis.HZ;let kotu=0;const ok=(ad,b)=>{console.log(b?'geçti ':'KALDI ',ad);if(!b)kotu++};
+for(const r of HZ.selfTest())ok(r.g+': '+r.ad,r.ok);
+// Yayımlanmış vakitlerle karşılaştırma (en çok 1 dakika fark)
+for(const l of ['2026-12-22 İstanbul 06:47 08:19 13:07 15:26 17:46 19:13','2026-12-04 Ankara 06:17 07:47 12:44 15:09 17:31 18:55','2026-12-21 İzmir 06:49 08:17 13:14 15:40 18:00 19:23','2026-12-04 Trabzon 05:51 07:22 12:16 14:39 17:00 18:26']){
+  const[k,c,...t]=l.split(' '),C=HZ.city(c),o=HZ.times(HZ.num(k),C.lat,C.lon);ok(`Vakit: ${c} ${k}`,HZ.V.every((v,i)=>Math.abs(o[v]-(+t[i].slice(0,2)*60+ +t[i].slice(3)))<=1))}
+const p={t:'İstanbul',lat:41.0082,lon:28.9784,adj:[0,0,0,0,0,0],v:HZ.P,once:0,etk:true},at=(k,m)=>HZ.num(k)*864e5+(m-180)*6e4;
+let x=nextFor(p,at('2026-12-23',19*60+20));ok('Bildirim: yatsıdan sonra yarının sabahı',x.q==='sabah'&&x.k==='2026-12-24');
+x=nextFor(p,at('2026-12-25',12*60));ok('Bildirim: cuma öğlesi',x.t==='Cuma vakti girdi');
+x=nextFor(p,at('2027-01-04',9*60));ok('Bildirim: Miraç Kandili duyurusu',x.e&&x.t==='Miraç Kandili');
+x=nextFor({...p,once:15},at('2026-12-23',12*60));ok('Bildirim: 15 dakika önce hatırlatma',x.on===1&&x.at===at('2026-12-23',HZ.times(HZ.num('2026-12-23'),p.lat,p.lon).ogle-15));
+let n=0,t=at('2027-01-01',0),e=at('2028-01-01',0),pr=0;for(;;){const y=nextFor(p,t);if(y.at>=e)break;if(y.at<=pr)throw Error('sıra');pr=t=y.at;n++}
+ok(`Bildirim: 2027 boyunca ${n} bildirim, eksik ya da yineleme yok`,n===365*5+HZ.special.length);
+console.log(kotu?kotu+' test kaldı':'Hepsi geçti');process.exit(kotu?1:0);
