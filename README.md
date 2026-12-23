@@ -14,9 +14,9 @@ Bu hâliyle bildirimler telefonun takvimi üzerinden çalışır (81 il).
 
 Uygulama kapalıyken “Akşam vakti girdi” bildirimi için küçük bir sunucu gerekir. Kod `supabase/` klasöründe hazırdır.
 
-1. [supabase.com](https://supabase.com) → **Start your project** → GitHub ile gir → **New project** (Free plan).
-2. **Project Settings → Integrations → GitHub Integration**: bu depoyu bağla, `main` için **Deploy to production** seçeneğini aç. Veritabanı, işlev ve dakikalık zamanlayıcı kendiliğinden kurulur.
-3. `ayar.js` içindeki `HZ.sunucu` değerine `https://PROJE.supabase.co/functions/v1/huzur/` yaz.
+Sunucu kurulu: Supabase projesi `huzur` (Frankfurt, Free plan). Adresi `ayar.js` içinde yazılı.
+
+Başka bir hesapta kurmak için: supabase.com → GitHub ile gir → **New project** → **Project Settings → Integrations → GitHub Integration** ile bu depoyu bağla, **Deploy to production** seçeneğini aç, sonra `ayar.js` içindeki proje adresini değiştir.
 
 Ücretsiz projeler bir hafta kullanılmazsa durdurulabilir; Supabase panelinden yeniden başlatılır. Sunucu kodu değişince `npm install && npm run sunucu` ile yeniden derle.
 
