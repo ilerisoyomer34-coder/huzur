@@ -10,7 +10,7 @@ const un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.cha
 const same=(a,b)=>a&&a.byteLength===b.length&&new Uint8Array(a).every((x,i)=>x===b[i]);
 let reg=null,server=null,sub=null,hazir=false;
 const P=HZ.push={ios,app,next:null,
-  async init(){if(!live||globalThis.claude?.use)return P;hazir=true;if(!('serviceWorker'in navigator))return P;try{reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready}catch{return P}
+  async init(){if(!live||globalThis.claude?.use)return P;hazir=true;if(!('serviceWorker'in navigator))return P;try{reg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready}catch{return P}
     try{const r=await fetch(kok()+'api/anahtar');server=r.ok?(await r.json()).key:null;ls('huzur.sunucu',server?'1':null)}catch{server=ls('huzur.sunucu')?'?':null}
     try{sub=await reg.pushManager?.getSubscription()}catch{}return P},
   /* yok | takvim (bildirim sunucusu yok: telefon takvimi) | kur (iPhone: önce ana ekrana ekle) | kapali | acik | engelli */

@@ -229,3 +229,4 @@ cite{font-style:normal;font-size:14px;font-weight:600;color:var(--copper);margin
 .khar a{position:absolute;right:0;bottom:0;background:#fffffFd9;color:#223;font-size:12px;padding:3px 8px;border-radius:8px 0 0 0}
 .kzm{position:absolute;right:10px;top:10px;display:grid;gap:8px}.kzm button{width:46px;height:46px;border-radius:14px;background:#fff;color:#123f39;font-size:26px;font-weight:700;text-align:center;box-shadow:0 2px 8px #0003}
 #pb[hidden]{display:none}
+.kay{background:var(--soft);border-radius:16px;padding:4px 14px}.kay summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.kay[open]{padding-bottom:14px}.kay .btn{margin-top:8px}.kay #ktani{margin-top:10px;overflow-wrap:anywhere}

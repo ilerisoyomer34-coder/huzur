@@ -12,7 +12,7 @@ HZ.num=k=>{const[a,b,c]=k.split('-').map(Number);return HZ.dn(a,b,c)};
 HZ.ymd=n=>{const d=new Date(n*864e5);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()}};
 HZ.dow=n=>mod(n+3,7);                       // Pazartesi = 0
 /* Saat dilimi: seçili yerin dilimi (yaz saati dahil). Türkiye yıl boyu UTC+3 */
-HZ.zone='Europe/Istanbul';
+HZ.zone='Europe/Istanbul';HZ.surum=7;
 const zf=new Map;
 HZ.offset=(ms=Date.now(),z=HZ.zone)=>{if(z==='Europe/Istanbul'&&ms>1475e9)return 3;let f=zf.get(z);if(!f){f=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});zf.set(z,f)}
   const o={};for(const p of f.formatToParts(ms))o[p.type]=+p.value;return Math.round((Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute)-Math.floor(ms/6e4)*6e4)/6e4)/60};
