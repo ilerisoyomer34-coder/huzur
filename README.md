@@ -34,6 +34,7 @@ Başka bir hesapta kurmak için: supabase.com → GitHub ile gir → **New proje
 |---|---|
 | Vakit hesabı, saat dilimleri, takvim, oyun kilidi | `core.js` |
 | 53 hafta kartı ve 30 oyun tanımı | `data.js` |
+| Kıble: manyetik sapma (WMM2025) ve cihaz yönü | `pusula.js` |
 | Günün hadisi (Buhârî ve Müslim, numaralı) | `hadis.js` |
 | Oyunlar 1–30 | `engine.js`, `games1.js`, `games2.js` |
 | Özel gün oyunları 31–50 | `games3.js`, `games4.js` |
@@ -44,7 +45,7 @@ Başka bir hesapta kurmak için: supabase.com → GitHub ile gir → **New proje
 | Bildirim sunucusu | `sunucu/` (kaynak), `supabase/` (kurulan) |
 | Takvim dosyaları ve üretici | `takvim/`, `araclar/takvim.mjs` |
 
-**Gizlilik:** Profil (ad, resim, doğum tarihi, hedef), namaz kayıtları, notlar ve oyun sonuçları yalnızca cihazda durur. Sunucuda bildirim adresi, yaklaşık konum ve bildirim tercihleri saklanır; bildirimler kapatılınca silinir.
+**Gizlilik:** Profil (ad, resim, doğum tarihi, hedef), namaz kayıtları, notlar ve oyun sonuçları yalnızca cihazda durur. Sunucuda bildirim adresi, yaklaşık konum ve bildirim tercihleri saklanır; bildirimler kapatılınca silinir. Kıble haritası açılınca harita parçaları OpenStreetMap’ten yüklenir.
 
 **Yıllık bakım:** Dinî günler yalnızca 2027 için tanımlı. Diyanet’in 2028 listesi `core.js`’e eklenmeli, takvimler `npm run takvim 2028-01-01 2028-12-31` ile yenilenmeli.
 

@@ -1,5 +1,5 @@
 /* npm test: takvim, oyun kilidi, vakit hesabı ve bildirim planı */
-import '../data.js';import '../core.js';import {nextFor} from '../sunucu/plan.js';
+import '../data.js';import '../core.js';import '../pusula.js';import {nextFor} from '../sunucu/plan.js';
 const HZ=globalThis.HZ;let kotu=0;const ok=(ad,b)=>{console.log(b?'geçti ':'KALDI ',ad);if(!b)kotu++};
 for(const r of HZ.selfTest())ok(r.g+': '+r.ad,r.ok);
 // Yayımlanmış vakitlerle karşılaştırma (en çok 1 dakika fark)
@@ -21,4 +21,13 @@ const D=k=>HZ.num(k);ok('Profil: yaş doğum gününde artar',HZ.yas('2012-06-15
 ok('Profil: geçersiz ve gelecek tarih reddedilir',HZ.yas('2012-02-31',D('2027-01-01'))===null&&HZ.yas('2030-01-01',D('2027-01-01'))===null&&HZ.yas('2012--',D('2027-01-01'))===null);
 ok('Profil: 29 Şubat doğumlu artık olmayan yılda 28 Şubat’ta kutlanır',HZ.dogumGunu('2012-02-29',D('2027-02-28'))&&!HZ.dogumGunu('2012-02-29',D('2028-02-28'))&&HZ.dogumGunu('2012-02-29',D('2028-02-29')));
 ok('Profil: ad eki',['Ömer','Ayşe','Murat','Uğur','Gül','Ali'].map(HZ.tamla).join()==='Ömer’in,Ayşe’nin,Murat’ın,Uğur’un,Gül’ün,Ali’nin');
+{const T=Date.UTC(2026,11,26),y=(a,b,s=1)=>Math.abs(HZ.mod(a-b+180,360)-180)<s;
+ok('Kıble: bilinen şehirler (İstanbul 151,6°, Ankara 160,3°, Berlin 136,7°, New York 58,5°)',y(HZ.qibla(41.01,28.98).deg,151.6,.3)&&y(HZ.qibla(39.93,32.86).deg,160.3,.6)&&y(HZ.qibla(52.5,13.4).deg,136.7,.3)&&y(HZ.qibla(40.7,-74).deg,58.5,.3));
+ok('Kıble: manyetik sapma WMM2025 ile aynı (İstanbul 6,09°, New York -12,46°)',y(HZ.sapma(41.01,28.98,T),6.09,.03)&&y(HZ.sapma(40.7,-74,T),-12.46,.03));
+const ipad=(o,ty)=>({orientation:o,screen:{orientation:{angle:ty.startsWith('l')?0:90,type:ty+'-primary'}}});
+ok('Kıble: iPad ekran açısı dikeyde 0, yatayda 90 alınır',HZ.ekranAci(true,ipad(0,'portrait'))===0&&HZ.ekranAci(true,ipad(90,'landscape'))===90&&HZ.ekranAci(true,ipad(-90,'landscape'))===270&&HZ.ekranAci(true,ipad(undefined,'portrait'))===0&&HZ.ekranAci(true,ipad(undefined,'landscape'))===90);
+let iyi=true;for(const elma of[0,1])for(const th of[0,90,180,270])for(let H=0;H<360;H+=30)for(const eg of[0,35]){const ust=HZ.mod(H-th-6,360),r=HZ.yonOku(),al=elma?HZ.mod(77-ust,360):HZ.mod(-ust,360),be=th===0?eg:th===180?-eg:0,ga=th===90?-eg:th===270?eg:0;
+ const e=elma?{alpha:al,beta:be,gamma:ga,webkitCompassHeading:ust,webkitCompassAccuracy:10}:{alpha:al,beta:be,gamma:ga,absolute:true},o=r(e,th,6);if(!y(o.h,H,.01)||o.egik)iyi=false}
+ok('Kıble: iPhone, iPad ve Android’de her yön, her tutuş, eğikken de doğru',iyi);
+ok('Kıble: ayarsız pusulanın 0 değeri kuzey sayılmaz',HZ.yonOku()({alpha:1,beta:0,gamma:0,webkitCompassHeading:0,webkitCompassAccuracy:-1},0,6).bekle===1&&HZ.yonOku()({alpha:10,beta:0,gamma:0,absolute:false},0,6)===null)}
 console.log(kotu?kotu+' test kaldı':'Hepsi geçti');process.exit(kotu?1:0)});
